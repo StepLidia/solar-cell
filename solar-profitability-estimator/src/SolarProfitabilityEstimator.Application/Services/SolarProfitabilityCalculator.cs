@@ -98,7 +98,7 @@ public sealed class SolarProfitabilityCalculator : ISolarProfitabilityCalculator
     /// Estimates electrical energy in kWh using irradiance in W/m² and efficiency as a fraction.
     /// Tilt is measured from horizontal; azimuth is clockwise from north (180° is south).
     /// Each weather sample applies until the next timestamp; the last sample ends the period.
-    /// Timestamps without a DateTime kind are interpreted as UTC.
+    /// All incoming timestamps are assumed to already be UTC.
     /// </summary>
     private static double CalculateTotalEnergy(SolarOptimizationInput input, double tiltAngle, double azimuthAngle)
     {
@@ -140,8 +140,8 @@ public sealed class SolarProfitabilityCalculator : ISolarProfitabilityCalculator
             var sample = input.Weather[i];
             var nextSample = input.Weather[i + 1];
 
-            var timestamp = ToUtc(sample.Timestamp);
-            var timeDifferenceHours = (ToUtc(nextSample.Timestamp) - timestamp).TotalHours;
+            var timestamp = sample.Timestamp;
+            var timeDifferenceHours = (nextSample.Timestamp - timestamp).TotalHours;
 
             if (timeDifferenceHours <= 0)
             {
@@ -166,13 +166,6 @@ public sealed class SolarProfitabilityCalculator : ISolarProfitabilityCalculator
         }
 
         return totalEnergyKWh;
-    }
-
-    private static DateTime ToUtc(DateTime timestamp)
-    {
-        return timestamp.Kind == DateTimeKind.Local
-            ? timestamp.ToUniversalTime()
-            : DateTime.SpecifyKind(timestamp, DateTimeKind.Utc);
     }
 
     private static (double Altitude, double Azimuth) CalculateSunPosition(double latitude, double longitude, DateTime timestampUtc)
