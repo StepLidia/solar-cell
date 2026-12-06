@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using SolarProfitabilityEstimator.Domain.Entities;
 
 namespace SolarProfitabilityEstimator.Infrastructure;
